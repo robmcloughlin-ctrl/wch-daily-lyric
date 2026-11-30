@@ -4,7 +4,7 @@ Runs from GitHub Actions a few times each morning. It posts once per day:
 it skips if it's before the posting hour (Pacific time) or if today's card is
 already on Instagram. Needs secrets IG_TOKEN and IG_USER_ID.
 """
-import json, os, sys, time, urllib.parse, urllib.request
+import json, os, random, sys, time, urllib.parse, urllib.request
 from datetime import datetime, date
 from zoneinfo import ZoneInfo
 
@@ -51,10 +51,22 @@ if today_plan["kind"] == "horoscope" and not FORCE:
 post = today_plan["post"]
 print(f"Today's lyric: day {post['day']}: {post['lyric']} ({post['song']}) [{today_plan['kind']}]")
 
-# Already posted today? Compare with the most recent post's caption.
+# Already posted today? First check the marker on the "state" branch (no call to
+# Instagram), then, as a backup, the most recent posts' captions.
+STATE = os.environ.get("STATE_DIR", "")
+marker = os.path.join(STATE, f"posted-{today}") if STATE else ""
+if marker and os.path.exists(marker) and not DRY:
+    print("Today's post is already up (state marker); nothing to do."); sys.exit(0)
 recent = call("GET", f"{USER}/media", fields="caption,timestamp", limit="3").get("data", [])
 if not DRY and any((m.get("caption") or "").strip() == post["caption"].strip() for m in recent):
     print("Today's card is already on Instagram; nothing to do."); sys.exit(0)
+
+# Post at a slightly different time each day rather than on the dot.
+jitter = cfg.get("jitter_minutes", 0)
+if jitter and not (DRY or FORCE):
+    wait_s = random.randint(0, jitter * 60)
+    print(f"Waiting {wait_s // 60} min {wait_s % 60} s before posting.")
+    time.sleep(wait_s)
 
 REEL_URL = os.environ.get("REEL_URL")  # set by the workflow when today's Reel was made
 if REEL_URL:
@@ -78,3 +90,5 @@ if DRY:
     print("Dry run: the post was prepared but not published. Everything is connected."); sys.exit(0)
 media = call("POST", f"{USER}/media_publish", creation_id=container)
 print(f"Posted to Instagram (media id {media.get('id')}).")
+if marker:
+    open(marker, "w").write(f"{media.get('id')}\n")

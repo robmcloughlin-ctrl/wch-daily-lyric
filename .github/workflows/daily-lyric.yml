@@ -3,7 +3,8 @@ name: Daily lyric
 on:
   schedule:
     # GitHub runs schedules in UTC and sometimes late or not at all, so try every hour from 8am to 3pm Pacific.
-    # The script posts once, at or after 9 am Pacific, and skips if today's card is already up.
+    # The script posts once, at a random time 0-40 min after 9 am Pacific (jitter_minutes in
+    # config.json), and skips if today's card is already up.
     - cron: "5 16-23 * * *"
   workflow_dispatch:
     inputs:
@@ -30,9 +31,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Get the state branch (what's already been posted)
+        # A marker here means today's post is up, so later hourly runs stop
+        # without calling Instagram at all.
+        run: |
+          git clone -q --depth 1 --branch state "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" st \
+            || { mkdir -p st && git -C st init -q -b state; }
+          if [ -f "st/posted-$(TZ=America/Los_Angeles date +%F)" ] && [ "${{ inputs.dry_run }}" != "true" ]; then
+            echo "Today's post is already up."; echo "POSTED=1" >> "$GITHUB_ENV"; fi
       - name: Make today's Reel
         # If Reels are on and today's line has a song clip, render the Reel and
         # publish it on the reels branch. Any problem here falls back to the still card.
+        if: env.POSTED != '1'
         continue-on-error: true
         env:
           FORCE: ${{ inputs.force }}
@@ -54,12 +64,24 @@ jobs:
           sleep 20
           echo "REEL_URL=https://raw.githubusercontent.com/${{ github.repository }}/reels/$NAME" >> "$GITHUB_ENV"
       - name: Post today's card
+        if: env.POSTED != '1'
         env:
+          STATE_DIR: st
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID || '17841455416450834' }}
           DRY_RUN: ${{ inputs.dry_run }}
           FORCE: ${{ inputs.force }}
         run: python scripts/post.py
+      - name: Save what was posted
+        if: always() && env.POSTED != '1'
+        run: |
+          cd st
+          ls posted-* 2>/dev/null | sort | head -n -60 | xargs -r rm -f
+          git add -A
+          if ! git diff --cached --quiet; then
+            git -c user.name=wch-daily-lyric -c user.email=actions@users.noreply.github.com commit -qm "Posted $(TZ=America/Los_Angeles date +%F)"
+            git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:state
+          fi
       - name: Open an issue if posting failed
         if: failure() && github.event_name == 'schedule'
         env:
@@ -70,7 +92,7 @@ jobs:
             --body "The scheduled run failed. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
   stories:
-    # Today's lyric horoscope (12 signs) as Instagram Stories, right after the card.
+    # A few of today's lyric horoscope cards as Instagram Stories, spaced a few minutes apart.
     needs: post
     if: always()
     runs-on: ubuntu-latest

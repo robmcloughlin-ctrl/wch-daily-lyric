@@ -10,5 +10,11 @@
   "card"
  ],
  "rotation_start": "2026-11-11",
- "lyrics_before_rotation": 1
+ "lyrics_before_rotation": 1,
+ "jitter_minutes": 40,
+ "stories_per_day": 3,
+ "story_gap_minutes": [
+  3,
+  8
+ ]
 }
