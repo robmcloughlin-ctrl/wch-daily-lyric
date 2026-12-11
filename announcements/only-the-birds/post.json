@@ -1,6 +1,6 @@
 {
  "id": "only-the-birds",
- "publish": false,
+ "publish": true,
  "images": [
   "1.jpg",
   "2.jpg"
