@@ -1,2 +1,2 @@
-Test only: 2-image post prepared on Instagram, not published.
-run: https://github.com/robmcloughlin-ctrl/wch-daily-lyric/actions/runs/48825317992
+Posted to Instagram: https://www.instagram.com/p/Dg0KVY4Dk93/ (media id 18116803982177654)
+run: https://github.com/robmcloughlin-ctrl/wch-daily-lyric/actions/runs/48825567647
