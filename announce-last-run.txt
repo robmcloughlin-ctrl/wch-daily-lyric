@@ -1,9 +1,9 @@
 == announcements/otb-promo-1-one-winters-day
-Test only: 9-image post prepared on Instagram, not published.
+Scheduled for 2026-12-12T18:00:00-08:00; not yet.
 == announcements/otb-promo-2-only-the-birds
-Test only: 1-image post prepared on Instagram, not published.
+Scheduled for 2026-12-13T18:00:00-08:00; not yet.
 == announcements/otb-promo-3-faithful
-Test only: 1-image post prepared on Instagram, not published.
+Scheduled for 2026-12-14T18:00:00-08:00; not yet.
 == announcements/otb-promo-4-paper-boats
-Test only: 1-image post prepared on Instagram, not published.
-run: https://github.com/robmcloughlin-ctrl/wch-daily-lyric/actions/runs/48826322468
+Scheduled for 2026-12-15T18:00:00-08:00; not yet.
+run: https://github.com/robmcloughlin-ctrl/wch-daily-lyric/actions/runs/48827313780
