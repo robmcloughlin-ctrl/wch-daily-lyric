@@ -5,10 +5,14 @@ on:
   push:
     branches: [main]
     paths: ["announcements/**"]
+  schedule:
+    # Hourly check for announcements whose post_at time has come.
+    - cron: "7 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency: announce
 
@@ -28,18 +32,32 @@ jobs:
           STATE_DIR: st
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID || '17841455416450834' }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -o pipefail
-          dirs=$(git diff --name-only HEAD~1 HEAD -- announcements | cut -d/ -f1-2 | sort -u)
-          [ -n "$dirs" ] || dirs=$(ls -d announcements/*/)
+          if [ "$EVENT" = "push" ]; then
+            dirs=$(git diff --name-only HEAD~1 HEAD -- announcements | cut -d/ -f1-2 | sort -u)
+          else
+            dirs=$(ls -d announcements/*/)
+          fi
           for d in $dirs; do d=${d%/}; [ -f "$d/post.json" ] || continue
-            echo "== $d"; python scripts/post_announcement.py "$d" 2>&1 | tee -a log.txt
+            echo "== $d" | tee -a log.txt; python scripts/post_announcement.py "$d" 2>&1 | tee -a log.txt
           done
       - name: Save the result
         if: always()
         run: |
+          # Scheduled runs with nothing to post leave no trace.
+          if [ "${{ github.event_name }}" = "schedule" ] && ! grep -qE "Posted|error|Error" log.txt 2>/dev/null; then exit 0; fi
           cp log.txt st/announce-last-run.txt 2>/dev/null || echo "no log" > st/announce-last-run.txt
           echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> st/announce-last-run.txt
           cd st && git add -A
           git -c user.name=wch-daily-lyric -c user.email=actions@users.noreply.github.com commit -qm "Announcement run $GITHUB_RUN_ID" || true
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:announce-state
+      - name: Open an issue if a scheduled post failed
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Announcement didn't post ($(TZ=America/Los_Angeles date +%F))" \
+            --body "Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

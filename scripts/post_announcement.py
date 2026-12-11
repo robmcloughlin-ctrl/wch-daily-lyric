@@ -1,11 +1,16 @@
 """Post a one-off announcement (single image or carousel) to Instagram.
 
 Usage: python scripts/post_announcement.py announcements/<name>
-Reads <dir>/post.json: {"id", "publish", "images": [...], "caption"}.
-With "publish": false it prepares the post on Instagram but doesn't publish it.
+Reads <dir>/post.json: {"id", "publish", "images": [...], "caption",
+optional "post_at" (ISO time with offset) and "jitter_minutes"}.
+With "publish": false it prepares the post on Instagram but doesn't publish it
+(only when the folder was just pushed; scheduled runs skip it).
+With "post_at", it waits until that time; scheduled runs then post it, a few
+random minutes after the hour, so posts don't land on the dot.
 Writes a marker to STATE_DIR so the same announcement is never posted twice.
 """
-import json, os, sys, time, urllib.parse, urllib.request
+import json, os, random, sys, time, urllib.parse, urllib.request
+from datetime import datetime, timezone
 
 API = "https://graph.facebook.com/v23.0"
 TOKEN = os.environ["IG_TOKEN"]
@@ -41,6 +46,16 @@ publish = bool(post.get("publish"))
 marker = os.path.join(STATE, f"announced-{post['id']}")
 if os.path.exists(marker):
     print(f"Already posted: {open(marker).read().strip()}"); sys.exit(0)
+scheduled = os.environ.get("EVENT") == "schedule"
+if scheduled and not publish:
+    print("Not switched on yet (publish: false); skipping."); sys.exit(0)
+if post.get("post_at"):
+    due = datetime.fromisoformat(post["post_at"])
+    if publish and datetime.now(timezone.utc) < due:
+        print(f"Scheduled for {post['post_at']}; not yet."); sys.exit(0)
+    if publish and scheduled and post.get("jitter_minutes"):
+        w = random.randint(0, post["jitter_minutes"] * 60)
+        print(f"Waiting {w // 60} min before posting."); time.sleep(w)
 
 # Pin image URLs to this exact commit so Instagram fetches the right files.
 urls = [f"https://raw.githubusercontent.com/{REPO}/{SHA}/{folder}/{img}" for img in post["images"]]
