@@ -1,0 +1,45 @@
+name: Announcement
+# One-off posts (e.g. release announcements). Runs when a folder under
+# announcements/ changes. post.json "publish": false = test only.
+on:
+  push:
+    branches: [main]
+    paths: ["announcements/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: announce
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Get the announce-state branch
+        run: |
+          git clone -q --depth 1 --branch announce-state "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" st \
+            || { mkdir -p st && git -C st init -q -b announce-state; }
+      - name: Post changed announcements
+        env:
+          STATE_DIR: st
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID || '17841455416450834' }}
+        run: |
+          set -o pipefail
+          dirs=$(git diff --name-only HEAD~1 HEAD -- announcements | cut -d/ -f1-2 | sort -u)
+          [ -n "$dirs" ] || dirs=$(ls -d announcements/*/)
+          for d in $dirs; do d=${d%/}; [ -f "$d/post.json" ] || continue
+            echo "== $d"; python scripts/post_announcement.py "$d" 2>&1 | tee -a log.txt
+          done
+      - name: Save the result
+        if: always()
+        run: |
+          cp log.txt st/announce-last-run.txt 2>/dev/null || echo "no log" > st/announce-last-run.txt
+          echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> st/announce-last-run.txt
+          cd st && git add -A
+          git -c user.name=wch-daily-lyric -c user.email=actions@users.noreply.github.com commit -qm "Announcement run $GITHUB_RUN_ID" || true
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:announce-state
