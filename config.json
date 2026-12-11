@@ -16,5 +16,12 @@
  "story_gap_minutes": [
   3,
   8
- ]
+ ],
+ "pause_dates": [
+  "2026-12-12",
+  "2026-12-13",
+  "2026-12-14",
+  "2026-12-15"
+ ],
+ "pause_dates_note": "Daily lyric and Stories skip these days (Only the Birds promo posts run instead)."
 }

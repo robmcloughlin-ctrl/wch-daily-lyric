@@ -48,6 +48,7 @@ jobs:
           FORCE: ${{ inputs.force }}
         run: |
           [ "$(python3 -c 'import json;print(json.load(open("config.json")).get("reels",False))')" = "True" ] || { echo "Reels are off."; exit 0; }
+          [ "$(python3 -c 'import json,datetime,zoneinfo;print(str(datetime.datetime.now(zoneinfo.ZoneInfo("America/Los_Angeles")).date()) in json.load(open("config.json")).get("pause_dates",[]))')" = "False" ] || { echo "Paused today (pause_dates)."; exit 0; }
           [ "$FORCE" = "true" ] || [ "$(TZ=America/Los_Angeles date +%-H)" -ge "$(python3 -c 'import json;print(json.load(open("config.json"))["post_hour_pacific"])')" ] || { echo "Not time yet."; exit 0; }
           read KIND DAY < <(python3 scripts/schedule.py)
           [ "$KIND" = "reel" ] || { echo "Today is a $KIND day."; exit 0; }
@@ -113,7 +114,7 @@ jobs:
           c = json.load(open("config.json")); now = datetime.now(ZoneInfo("America/Los_Angeles"))
           force = os.environ.get("FORCE") == "true"
           import sys; sys.path.insert(0, "scripts"); from schedule import plan
-          go = not c.get("paused") and not c.get("stories_paused") and (force or (
+          go = not c.get("paused") and not c.get("stories_paused") and str(now.date()) not in c.get("pause_dates", []) and (force or (
               plan(now.date(), c)["kind"] == "horoscope" and now.hour >= c["post_hour_pacific"]))
           print(f"go={'yes' if go else 'no'}"); print(f"today={now:%Y-%m-%d}")
           PY

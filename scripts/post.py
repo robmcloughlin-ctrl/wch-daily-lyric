@@ -38,6 +38,8 @@ start = date.fromisoformat(cfg["start_date"])
 
 if cfg.get("paused"):
     print("Paused in config.json; nothing to do."); sys.exit(0)
+if str(today) in cfg.get("pause_dates", []):
+    print(f"{today} is in pause_dates in config.json; nothing to do."); sys.exit(0)
 if today < start and not FORCE:
     print(f"Daily posts start on {start}; nothing to do yet."); sys.exit(0)
 if now.hour < cfg["post_hour_pacific"] and not FORCE:

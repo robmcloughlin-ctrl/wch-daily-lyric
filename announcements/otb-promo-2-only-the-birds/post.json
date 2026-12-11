@@ -1,6 +1,6 @@
 {
  "id": "otb-promo-2-only-the-birds",
- "publish": false,
+ "publish": true,
  "post_at": "2026-12-13T18:00:00-08:00",
  "jitter_minutes": 30,
  "images": [
