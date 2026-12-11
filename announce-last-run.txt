@@ -1,2 +1,9 @@
-Posted to Instagram: https://www.instagram.com/p/Dg0KVY4Dk93/ (media id 18116803982177654)
-run: https://github.com/robmcloughlin-ctrl/wch-daily-lyric/actions/runs/48825567647
+== announcements/otb-promo-1-one-winters-day
+Test only: 9-image post prepared on Instagram, not published.
+== announcements/otb-promo-2-only-the-birds
+Test only: 1-image post prepared on Instagram, not published.
+== announcements/otb-promo-3-faithful
+Test only: 1-image post prepared on Instagram, not published.
+== announcements/otb-promo-4-paper-boats
+Test only: 1-image post prepared on Instagram, not published.
+run: https://github.com/robmcloughlin-ctrl/wch-daily-lyric/actions/runs/48826322468
