@@ -1,9 +1,12 @@
+== announcements/only-the-birds
+Already posted: https://www.instagram.com/p/Dg0KVY4Dk93/ 18116803982177654
 == announcements/otb-promo-1-one-winters-day
-Scheduled for 2026-12-12T18:00:00-08:00; not yet.
+Waiting 7 min before posting.
+Posted to Instagram: https://www.instagram.com/p/Dg5GS6fjHTA/ (media id 18102750017435102)
 == announcements/otb-promo-2-only-the-birds
 Scheduled for 2026-12-13T18:00:00-08:00; not yet.
 == announcements/otb-promo-3-faithful
 Scheduled for 2026-12-14T18:00:00-08:00; not yet.
 == announcements/otb-promo-4-paper-boats
 Scheduled for 2026-12-15T18:00:00-08:00; not yet.
-run: https://github.com/robmcloughlin-ctrl/wch-daily-lyric/actions/runs/48827313780
+run: https://github.com/robmcloughlin-ctrl/wch-daily-lyric/actions/runs/49120952794
