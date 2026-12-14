@@ -3,6 +3,9 @@ Already posted: https://www.instagram.com/p/Dg0KVY4Dk93/ 18116803982177654
 == announcements/otb-promo-1-one-winters-day
 Already posted: https://www.instagram.com/p/Dg5GS6fjHTA/ 18102750017435102
 == announcements/otb-promo-2-only-the-birds
-Waiting 25 min before posting.
-Instagram API error on 17841455416450834/media: 500 {"error":{"message":"An unknown error has occurred.","type":"OAuthException","code":1,"fbtrace_id":"AM8qR5C315yrZEdHxfnO8Sn"}}
-run: https://github.com/robmcloughlin-ctrl/wch-daily-lyric/actions/runs/49220297386
+Posted to Instagram: https://www.instagram.com/p/Dg7__GNjQ95/ (media id 18106893464177299)
+== announcements/otb-promo-3-faithful
+Scheduled for 2026-12-14T18:00:00-08:00; not yet.
+== announcements/otb-promo-4-paper-boats
+Scheduled for 2026-12-15T18:00:00-08:00; not yet.
+run: https://github.com/robmcloughlin-ctrl/wch-daily-lyric/actions/runs/49349156845
