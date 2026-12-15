@@ -2,7 +2,9 @@
 
 Posts one lyric card to Instagram (@westcoasthearts_band) every morning between 9 and about 9:45 am Pacific.
 
-- `cards/`: 365 lyric cards (1080×1350), alternating ivory and ink.
+- `cards/`: 365 lyric cards (1080×1350), alternating ivory and navy.
+- `scripts/brand.mjs` + `fonts/`: the heart logo, lettering, colours and sea lines, shared by the cards, Reels and Stories. Change the look here.
+- `scripts/lyric_cards.mjs`: redraws the still cards from `posts.json` (`npm install --no-save playwright@1`, then `node scripts/lyric_cards.mjs cards`, or add a first and last day to redraw a few).
 - `posts.json`: the caption for each card, in posting order.
 - `config.json`: the start date, posting hour, and a pause switch.
 - `scripts/post.py`: posts today's card.
@@ -10,7 +12,7 @@ Posts one lyric card to Instagram (@westcoasthearts_band) every morning between 
 
 ## Everyday controls
 - **Pause:** set `"paused": true` in `config.json`.
-- **Skip or swap a line:** edit that day's entry in `posts.json` (and its card in `cards/`).
+- **Skip or swap a line:** edit that day's entry in `posts.json`, then redraw its card (`node scripts/lyric_cards.mjs cards 40 40` for day 40).
 - **Test without posting:** Actions → Daily lyric → Run workflow, with "Test only" ticked.
 - If a post fails, an issue opens in this repository, and GitHub emails you about it.
 
@@ -22,7 +24,7 @@ One piece of content goes out each morning, rotating through `"rotation"` in `co
 **Reels:** the lyric card animated with the sea lines from the home page, set to about 10 to 15 seconds of the song around that line. The clips are in `clips/` (one per lyric day, cut from Rob's recordings, sometimes a demo or alternate mix). `clips/index.json` lists the song file and timing for each. Every lyric has a clip; if one is ever missing, that day goes out as the still card. Turn Reels off with `"reels": false`. To preview any day without posting: Actions, then Reel test, then Run workflow with the day number.
 
 ## Horoscope Stories
-On horoscope days the run posts `stories_per_day` (3) of the 12 sign cards as Instagram Stories, a few minutes apart (`story_gap_minutes`), rotating so every sign comes round every four horoscope days. Posting all 12 in a burst looked like bot activity to Meta. Each sign gets the same line as westcoasthearts.com/horoscope that day, because the cards are drawn by the site's own code (`scripts/horoscope_cards.mjs`) and posted by `scripts/post_stories.py`. Today's images live on the `stories` branch, which is replaced each day.
+On horoscope days the run posts `stories_per_day` (3) of the 12 sign cards as Instagram Stories, a few minutes apart (`story_gap_minutes`), rotating so every sign comes round every four horoscope days. Posting all 12 in a burst looked like bot activity to Meta. Each sign gets the same line as westcoasthearts.com/horoscope that day, because the lines are picked by the site's own code (`scripts/horoscope_cards.mjs`) and posted by `scripts/post_stories.py`. Today's images live on the `stories` branch, which is replaced each day.
 
 - **Pause just the Stories:** set `"stories_paused": true` in `config.json`.
 - They started on the date in `"stories_start_date"`.
